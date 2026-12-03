@@ -24,5 +24,16 @@ serviceAccountKey.json
 *.json.secret
 *.apk
 
-# Section 10 live test run journal (holds a session token while a run is in progress)
+# Section 10 live test run: journal (holds a session token while a run is in progress)
+# and the results file it writes
 tests/.section10_run.json
+tests/section10-live-results.md
+
+# Local SQLite database, created on first run by scripts/run_backend.sh
+database/*.db
+
+# Packaged source zip for course submission (built with git archive)
+submission/
+
+# Local tool settings
+.claude/

@@ -1,30 +1,46 @@
-"""ServeSync Sprint 3: Database Seeder Script.
-Populates initial sample data for Development, Test, and Demonstration environments:
-- 1 Admin, 1 Manager, 1 FOH Staff
-- 3 Approved Suppliers (UC-05)
-- 6 Realistic Restaurant Inventory Items (UC-04, UC-11)
-- 1 Pending Supplier Purchase Order (UC-05)
-- 1 Sample Logged Spoilage Incident (UC-11)
-- 2 Job Applicants (UC-10)
-- 2 Customer Service Issues (UC-12)
+"""ServeSync: local SQLite database for development and for the automated tests.
+
+Creates the core tables and loads the demonstration data that the tests rely on:
+- 5 staff accounts (2 Administrators, 1 Manager, 2 FOH Staff) with hashed PINs
+- 6 inventory items (UC-04, UC-11)
+- 3 suppliers and 1 pending purchase order (UC-05)
+
+The remaining tables and sample rows (menu, dining tables, reviews, applicants,
+service issues, usage history) are added by backend/migrations.py when the API
+starts, exactly as they are on the cloud MySQL database.
+
+Usage (from the repository root):
+    python3 database/seed_database.py                 # creates database/servesync_dev.db
+    python3 database/seed_database.py path/to/file.db
+
+It is safe to run again: tables that already hold rows are left alone.
+The hosted system does not use this file; it runs on MySQL (see backend/server.py).
 """
-import os, sys, sqlite3
+import hashlib, hmac, os, sqlite3, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'backend'))
 from service import hash_pin, now, stamp
 
 SQLITE_PATH = os.path.join(os.path.dirname(__file__), 'servesync_dev.db')
+# Development default. It must match the PIN_LOOKUP_SECRET the API is started with,
+# otherwise the API cannot find an account from its PIN.
 SECRET = b'servesync-super-secret-lookup-key-2026-sprint3'
 
-import hmac, hashlib
-def lookup(pin):
-    return hmac.new(SECRET, pin.encode(), hashlib.sha256).hexdigest()
+def lookup(pin, secret=SECRET):
+    return hmac.new(secret, pin.encode(), hashlib.sha256).hexdigest()
 
-def seed_sqlite(db_path):
-    print(f'Seeding database at: {db_path}')
+def seed_sqlite(db_path, secret=None, verbose=True):
+    """Create the tables and demo rows in db_path. secret defaults to the development secret."""
+    secret = SECRET if secret is None else secret
+
+    def say(message):
+        if verbose:
+            print(message)
+
+    say(f'Seeding database at: {db_path}')
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
-    # Read schema 01 and 02
+    # Core tables (SQLite versions of the definitions in backend/railway_full_schema.sql)
     schema1 = '''
     CREATE TABLE IF NOT EXISTS User_Management_Lock(lock_id INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS Users(user_id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT NOT NULL,access_code TEXT NOT NULL,pin_lookup TEXT UNIQUE NOT NULL,role TEXT NOT NULL,account_status TEXT NOT NULL,created_at TEXT NOT NULL);
@@ -63,9 +79,9 @@ def seed_sqlite(db_path):
         for name, pin, role in users:
             cur.execute(
                 'INSERT INTO Users (full_name,access_code,pin_lookup,role,account_status,created_at) VALUES (?,?,?,?,?,?)',
-                (name, hash_pin(pin), lookup(pin), role, 'Active', stamp(now()))
+                (name, hash_pin(pin), lookup(pin, secret), role, 'Active', stamp(now()))
             )
-        print('Seeded 5 users (Admin PINs: 1234 and 3456, Manager PIN: 2345, FOH PINs: 4567 and 5678)')
+        say('Seeded 5 users (Admin PINs: 1234 and 3456, Manager PIN: 2345, FOH PINs: 4567 and 5678)')
 
     # Seed Inventory if empty
     cur.execute('SELECT COUNT(*) FROM Inventory')
@@ -83,7 +99,7 @@ def seed_sqlite(db_path):
                 'INSERT INTO Inventory (item_name,category,quantity,unit,reorder_level,last_updated) VALUES (?,?,?,?,?,?)',
                 (name, cat, qty, unit, reorder, stamp(now()))
             )
-        print('Seeded 6 inventory items.')
+        say('Seeded 6 inventory items.')
 
     # Seed Suppliers if empty
     cur.execute('SELECT COUNT(*) FROM Suppliers')
@@ -98,7 +114,7 @@ def seed_sqlite(db_path):
                 'INSERT INTO Suppliers (supplier_name,contact_person,phone_number,email,product_category,created_at) VALUES (?,?,?,?,?,?)',
                 (name, contact, phone, email, cat, stamp(now()))
             )
-        print('Seeded 3 approved suppliers.')
+        say('Seeded 3 approved suppliers.')
 
     # Seed Sample Purchase Order
     cur.execute('SELECT COUNT(*) FROM Supplier_Orders')
@@ -112,11 +128,13 @@ def seed_sqlite(db_path):
             'INSERT INTO Supplier_Order_Items (order_id,inventory_id,quantity_ordered,quantity_received,unit_cost) VALUES (?, 1, 50.0, 0.0, 2.50)',
             (po_id,)
         )
-        print('Seeded sample pending Purchase Order #1.')
+        say('Seeded sample pending Purchase Order #1.')
 
     conn.commit()
     conn.close()
-    print('Seeding completed successfully.')
+    say('Seeding completed successfully.')
 
 if __name__ == '__main__':
-    seed_sqlite(SQLITE_PATH)
+    target = sys.argv[1] if len(sys.argv) > 1 else SQLITE_PATH
+    env_secret = os.environ.get('PIN_LOOKUP_SECRET')
+    seed_sqlite(target, secret=env_secret.encode() if env_secret else None)

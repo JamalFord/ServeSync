@@ -32,7 +32,7 @@ class OrderCartSheet extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: AppTheme.surfaceElevated,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: SafeArea(
@@ -126,12 +126,12 @@ class OrderCartSheet extends StatelessWidget {
                     child: Column(
                       children: [
                         Icon(Icons.shopping_bag_outlined, size: 48, color: AppTheme.textMuted),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Text(
                           'No items in cart yet',
                           style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'Tap items from the menu to add to this order',
                           style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -317,7 +317,7 @@ class OrderCartSheet extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(Icons.inventory_2_outlined, size: 14, color: AppTheme.statusGreen),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Inventory ingredients will automatically deduct upon kitchen submission.',

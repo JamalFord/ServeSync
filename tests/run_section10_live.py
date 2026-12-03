@@ -39,7 +39,7 @@ from decimal import Decimal
 DEFAULT_URL = 'https://servesync-production-d1da.up.railway.app'
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOURNAL = os.path.join(HERE, '.section10_run.json')
-DEFAULT_REPORT = os.path.normpath(os.path.join(HERE, '..', 'docs', 'sprint4', 'section10-live-results.md'))
+DEFAULT_REPORT = os.path.join(HERE, 'section10-live-results.md')
 
 TITLES = {
     '1.1': 'Log in with a valid PIN',

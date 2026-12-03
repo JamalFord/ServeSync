@@ -46,50 +46,45 @@ jobs:
       - name: Rename APK for Distribution
         run: |
           mkdir -p release-output
-          cp mobile/build/app/outputs/flutter-apk/app-release.apk release-output/ServeSync-v1.3.6.apk
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk release-output/ServeSync-v1.4.0.apk
           ls -lh release-output/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ServeSync-v1.3.6-APK
-          path: release-output/ServeSync-v1.3.6.apk
+          name: ServeSync-v1.4.0-APK
+          path: release-output/ServeSync-v1.4.0.apk
           if-no-files-found: error
 
       - name: Create GitHub Release with APK
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/droid-version'
         with:
-          tag_name: v1.3.6-sprint4
-          name: "ServeSync v1.3.6 (Sprint 4: all fifteen features)"
+          tag_name: v1.4.0-final
+          name: "ServeSync v1.4.0 (Final submission)"
           draft: false
           prerelease: false
           make_latest: true
           body: |
-            ## ServeSync Android Release v1.3.6 (Sprint 4)
-            Download `ServeSync-v1.3.6.apk` below and install directly on Android.
+            ## ServeSync v1.4.0 (final submission)
+            Download `ServeSync-v1.4.0.apk` below and install it directly on Android.
             If Android refuses to install it over an older ServeSync, uninstall the old app first.
-
-            ### New in v1.3.6
-            - **Sign in here**: if an account is still signed in on another device, the login screen offers to sign in here and sign the other device out, so nobody is locked out.
-
-            ### New in v1.3.2 and v1.3.3
-            - **AI Copilot chat** sends your question to an AI model (Google Gemini) together with the restaurant's live data when the server has an AI key. If the model cannot answer, the app answers from the same data with built-in rules.
-
-            ### Fixed in v1.3.1
-            - The Android app could not reach the cloud and always opened in Offline mode (v1.2.0 and v1.3.0). The app now declares the internet permission that the removed Firebase packages used to provide.
             The same build runs in the browser at https://jamalford.github.io/ServeSync/
 
-            ### New in v1.3.0: the three client additions
-            - **Menu management (FR-13)**: managers add, edit, and remove menu items and mark them unavailable in Manage > Menu & Prices. The Quick POS menu shows the saved changes; past orders are not changed.
-            - **Price management (FR-14)**: change a price in one step. Every change is recorded with the user, the time, the previous price, and the new price. New orders use the new price; existing orders keep theirs.
-            - **Delivery orders (FR-15)**: Manage > Delivery Orders shows the connection status for DoorDash and Uber Eats, order details, and status updates. Delivery orders appear on the kitchen display with dine-in orders. Until a merchant account is connected the platforms show "Not connected", dine-in ordering is unaffected, and managers can send a labelled test order.
+            This is the version submitted for the final project. It has all fifteen
+            features: the twelve defined in Sprint 1 and the three added by the client.
+            The README in the repository explains how to set up and run everything.
 
-            ### From v1.2.0
-            - Manage tab: Reservations, Customer Service, Suppliers, User Accounts, Payroll, Hiring
-            - Orders saved to the cloud database with stock deducted by recipe; the kitchen display shows the same tickets on every device
-            - AI Copilot on live data: consumption forecast and customer review summary
-            - Firebase is no longer used; all data goes through the ServeSync REST API on Railway (MySQL)
-          files: release-output/ServeSync-v1.3.6.apk
+            ### What the app does
+            - **Sign in and shifts**: PIN sign-in with three roles; clock in and out separately from signing in
+            - **Floor plan, Quick POS and Kitchen display**: seat a party, take an order by seat, send it to the kitchen; orders are saved to the database, stock is deducted by recipe, and every device shows the same kitchen queue
+            - **Inventory**: stock levels, spoilage log, supplier purchase orders and deliveries
+            - **Manage**: reservations, customer service, suppliers, menu and prices (with a price history), delivery orders, user accounts, payroll, hiring
+            - **AI Copilot**: consumption forecast, customer review summary, and a chat that answers from the restaurant's live data
+
+            ### Changed since the previous release (v1.3.6)
+            - **Shifts**: the team roster no longer shows PINs. The payroll view is labelled as a planning estimate, and its placeholder export button is removed.
+            - No other change to features. Code clean-up for the final submission: the analyzer reports no issues, the test suites and run scripts were brought up to date, and earlier-sprint material moved to `archive/`.
+          files: release-output/ServeSync-v1.4.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

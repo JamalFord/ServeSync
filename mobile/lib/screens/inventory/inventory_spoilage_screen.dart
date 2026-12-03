@@ -67,7 +67,7 @@ class _InventorySpoilageScreenState extends State<InventorySpoilageScreen>
                         color: AppTheme.primary,
                       ),
                     ),
-                    Text(
+                    const Text(
                       'Inventory & Spoilage (UC-11)',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),
@@ -494,7 +494,7 @@ class _InventorySpoilageScreenState extends State<InventorySpoilageScreen>
                                 color: AppTheme.primary,
                               ),
                             ),
-                            Text(
+                            const Text(
                               'Record Inventory Spoilage',
                               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                             ),
@@ -630,7 +630,7 @@ class _InventorySpoilageScreenState extends State<InventorySpoilageScreen>
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 backgroundColor: AppTheme.statusRed,
-                                content: Text('Failed: Quantity exceeds available on-hand stock!'),
+                                content: const Text('Failed: Quantity exceeds available on-hand stock!'),
                               ),
                             );
                           }

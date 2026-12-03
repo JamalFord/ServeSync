@@ -65,7 +65,7 @@ class _KDSScreenState extends State<KDSScreen> with SingleTickerProviderStateMix
                         color: AppTheme.primary,
                       ),
                     ),
-                    Text(
+                    const Text(
                       'Live Cooking Queue',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                     ),

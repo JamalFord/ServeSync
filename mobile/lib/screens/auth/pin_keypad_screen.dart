@@ -176,7 +176,7 @@ class _PinKeypadScreenState extends State<PinKeypadScreen> {
                         BoxShadow(
                           color: AppTheme.primaryGlow,
                           blurRadius: 20,
-                          offset: Offset(0, 8),
+                          offset: const Offset(0, 8),
                         ),
                       ],
                     ),

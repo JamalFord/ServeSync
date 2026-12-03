@@ -10,7 +10,8 @@ if [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
     export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
 fi
 
-PROJECT_PATH="xcode/ServeSyncLocal/ServeSyncLocal.xcodeproj"
+# Path is relative to this script, so it works from any directory.
+PROJECT_PATH="$(cd "$(dirname "$0")" && pwd)/xcode/ServeSyncLocal/ServeSyncLocal.xcodeproj"
 SCHEME="ServeSyncLocal"
 DESTINATION="${1:-platform=iOS Simulator,name=iPhone 17}"
 

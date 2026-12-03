@@ -52,7 +52,7 @@ class _FloorPlanScreenState extends State<FloorPlanScreen> {
                                   color: AppTheme.primary,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 'Live Table Occupancy',
                                 style: TextStyle(
@@ -84,7 +84,7 @@ class _FloorPlanScreenState extends State<FloorPlanScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   appState.isBackendOnline ? 'Cloud Sync' : 'Offline Demo',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                                 ),
                               ],
                             ),

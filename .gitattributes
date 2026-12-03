@@ -1,0 +1,5 @@
+# Paths left out of source archives (`git archive`, and GitHub's "Download ZIP").
+# They stay in the repository; they are documentation working files, not source code.
+/docs                                   export-ignore
+/scripts/build_sprint4_paste_page.py    export-ignore
+/archive/section7-submission            export-ignore

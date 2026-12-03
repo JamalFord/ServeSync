@@ -31,7 +31,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Enter the updated base wage per hour for payroll auditing:',
+                'Enter the hourly wage to use in this estimate:',
                 style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 12),
@@ -60,7 +60,8 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Updated $name wage rate to \$${newRate.toStringAsFixed(2)}/hr'),
+                      content: Text('Estimate updated: $name at \$${newRate.toStringAsFixed(2)}/hr. '
+                          'An Administrator sets saved pay rates in Manage > Payroll.'),
                       backgroundColor: AppTheme.statusGreen,
                     ),
                   );
@@ -449,7 +450,7 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                           ),
                           subtitle: Text(
-                            '${emp.role} • PIN: ${emp.pin}',
+                            emp.role,
                             style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                           ),
                           trailing: Container(
@@ -537,44 +538,23 @@ class _ShiftsScreenState extends State<ShiftsScreen> {
 
                   const SizedBox(height: 20),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'STAFF PAYROLL ROSTER & WAGE AUDIT',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.surfaceElevated,
-                          foregroundColor: AppTheme.primary,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            side: BorderSide(color: AppTheme.border),
-                          ),
-                        ),
-                        icon: const Icon(Icons.download_rounded, size: 14),
-                        label: const Text('Export Audit Log', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              backgroundColor: AppTheme.surfaceElevated,
-                              content: const Text(
-                                'Payroll audit record (FR-04) generated for Period #45.',
-                                style: TextStyle(color: Colors.white, fontSize: 13),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                  Text(
+                    'WEEKLY PAYROLL ESTIMATE BY EMPLOYEE',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  // This view is a planning estimate from typical weekly hours per role.
+                  // The recorded shifts, saved pay rates and payments are in Manage > Payroll,
+                  // which only an Administrator can open.
+                  Text(
+                    'A planning estimate from typical weekly hours. Recorded shifts, saved pay rates '
+                    'and payments are in Manage > Payroll (Administrators only).',
+                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted, height: 1.3),
                   ),
                   const SizedBox(height: 12),
 

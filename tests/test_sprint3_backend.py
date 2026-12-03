@@ -11,7 +11,7 @@ import os, sys, tempfile, unittest
 from decimal import Decimal
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'backend'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'database'))
-from service import Database, Service, APIError, now, stamp
+from service import Database, Service, APIError
 from seed_database import seed_sqlite
 
 SECRET = 'servesync-super-secret-lookup-key-2026-sprint3'
@@ -20,7 +20,7 @@ class Sprint3BackendTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.NamedTemporaryFile(suffix='.db', delete=False)
         self.tmp.close()
-        seed_sqlite(self.tmp.name)
+        seed_sqlite(self.tmp.name, verbose=False)
         self.db = Database(self.tmp.name)
         self.svc = Service(self.db, SECRET)
 

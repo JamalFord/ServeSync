@@ -214,7 +214,7 @@ class _QuickPOSScreenState extends State<QuickPOSScreen> {
                               hintText: 'Search dishes, drinks, ingredients...',
                               prefixIcon: Icon(Icons.search, color: AppTheme.textMuted),
                               isDense: true,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
+                              contentPadding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             onChanged: (val) => setState(() => _searchQuery = val),
                           ),
@@ -305,7 +305,7 @@ class _QuickPOSScreenState extends State<QuickPOSScreen> {
                           BoxShadow(
                             color: AppTheme.primaryGlow,
                             blurRadius: 16,
-                            offset: Offset(0, 6),
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),

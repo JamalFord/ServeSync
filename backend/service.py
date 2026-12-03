@@ -1,21 +1,29 @@
-"""ServeSync Sprint 3: API services, Firestore-compatible data models, and business logic.
-All database operations use bound parameters and atomic transactions.
-Supports:
-- UC-01: User Authentication & Explicit Shift Clock-In/Clock-Out (per client feedback)
-- UC-08: Administer User Accounts & Security Settings
-- UC-05: Supplier Purchasing & Delivery Receiving (Sprint 3 Native Feature A)
-- UC-11: Record Inventory Spoilage (Sprint 3 Native Feature B)
-- UC-10: Job Applicants & Onboarding (Sprint 3 Database Case)
-- UC-12: Customer Service Issues (Sprint 3 Database Case)
-- Baseline UC-02, UC-03, UC-04, and Payroll audit logging
+"""ServeSync REST API: the service layer (authentication, sessions, and the core business rules).
+
+Every request goes through Service.request(), which signs the caller in from the
+session token, checks the role, and runs the work inside one database transaction.
+All SQL uses bound parameters.
+
+This module holds:
+- UC-01: PIN sign-in, sessions, and explicit clock-in / clock-out (signing in never starts a shift)
+- UC-08: user account administration
+- UC-05: supplier purchase orders and delivery receiving
+- UC-11 and UC-04: inventory and spoilage
+- UC-10 and UC-12: applicants and customer service issues (create and list)
+
+The routes added in Sprint 4 (orders, kitchen tickets, reservations, reviews,
+analytics, payroll, hiring, menu, prices, delivery, AI Copilot) are in features.py,
+which Service.request() calls for any path it does not handle itself.
+
+Database works with MySQL (the hosted system) or SQLite (local runs and tests).
 """
-import os, re, json, hashlib, hmac, secrets, sqlite3, time
+import os, re, hashlib, hmac, secrets, sqlite3, time
 from contextlib import contextmanager
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
 
 ROLES = ('FOH Staff', 'Manager', 'Administrator')
-BACKEND_VERSION = '1.3.6'  # shown by GET /health so a deployment can be checked from outside
+BACKEND_VERSION = '1.4.0'  # shown by GET /health so a deployment can be checked from outside
 def now(): return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
 def stamp(value): return value.strftime('%Y-%m-%d %H:%M:%S')
 
@@ -556,7 +564,12 @@ class Service:
         if path == '/db-test' and method == 'GET':
             with self.db.transaction() as q:
                 users_count = q.one("SELECT COUNT(*) AS c FROM Users")
-                tables = q.all("SHOW TABLES")
+                # SQLite (local runs, tests) and MySQL (hosted) list their tables differently.
+                if q.sqlite:
+                    tables = q.all("SELECT name FROM sqlite_master WHERE type='table' "
+                                   "AND name NOT LIKE 'sqlite_%' ORDER BY name")
+                else:
+                    tables = q.all("SHOW TABLES")
                 table_names = [list(t.values())[0] for t in tables]
                 return {'users_count': users_count['c'], 'tables': table_names}
 

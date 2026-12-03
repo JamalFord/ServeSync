@@ -1,4 +1,14 @@
-import argparse, os, json, logging, threading, time
+"""ServeSync REST API: HTTP server and database start-up.
+
+    python3 server.py                 start the API (PORT, default 8000)
+    python3 server.py --bootstrap     create the first Administrator on an empty database
+
+Reads its settings from environment variables (see env.example). On start it makes
+sure the database is ready: on MySQL it loads railway_full_schema.sql if tables are
+missing and creates the demo staff if there are none; on both MySQL and SQLite it
+then applies the additions in migrations.py. Requests are handled by service.Service.
+"""
+import argparse, os, json, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -104,11 +114,8 @@ def _load_schema(service):
     Only called when a required table is missing, i.e. on a fresh or broken
     database. Returns False if the schema file can't be found.
     """
-    here = os.path.dirname(os.path.abspath(__file__))
-    candidates = [os.path.join(here, 'railway_full_schema.sql'),
-                  os.path.join(here, '..', 'database', 'railway_full_schema.sql')]
-    schema_path = next((c for c in candidates if os.path.exists(c)), None)
-    if not schema_path:
+    schema_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'railway_full_schema.sql')
+    if not os.path.exists(schema_path):
         print('[Init] ERROR: railway_full_schema.sql not found; cannot create tables.')
         return False
 

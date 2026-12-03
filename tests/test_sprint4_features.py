@@ -27,12 +27,7 @@ class Sprint4FeatureTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.NamedTemporaryFile(suffix='.db', delete=False)
         self.tmp.close()
-        sys.stdout = open(os.devnull, 'w')
-        try:
-            seed_sqlite(self.tmp.name)
-        finally:
-            sys.stdout.close()
-            sys.stdout = sys.__stdout__
+        seed_sqlite(self.tmp.name, verbose=False)
         self.db = Database(self.tmp.name)
         self.assertTrue(ensure_schema(self.db, log=quiet))
         self.svc = Service(self.db, SECRET)
@@ -499,7 +494,7 @@ class Sprint4FeatureTests(unittest.TestCase):
             insights.ask_copilot = real
 
     def test_24_gemini_is_used_when_its_key_is_set(self):
-        import urllib.error, io, json as js
+        import urllib.error, io
         calls = []
         real = insights._http_json
 
@@ -569,6 +564,20 @@ class Sprint4FeatureTests(unittest.TestCase):
         # take_over with no other session is an ordinary sign-in.
         self.call('POST', '/logout', token=fresh['token'])
         self.assertIn('token', self.svc.login({'pin': '2345', 'take_over': True}, '10.0.0.8'))
+
+    # --- Status checks (no sign-in needed) -----------------------------------
+    def test_26_health_and_database_checks(self):
+        health = self.svc.request('GET', '/health', {})
+        self.assertEqual(health['status'], 'healthy')
+        self.assertRegex(health['version'], r'^\d+\.\d+\.\d+$')
+        # The AI status says whether a key is set, never the key itself.
+        self.assertEqual(set(health['ai']), {'provider', 'key_set', 'model', 'anthropic_sdk_installed'})
+        self.assertIsInstance(health['ai']['key_set'], bool)
+        check = self.svc.request('GET', '/db-test', {})
+        self.assertEqual(check['users_count'], 5)
+        self.assertEqual(len(check['tables']), 23)
+        for table in ('Users', 'Customer_Orders', 'Menu_Price_History', 'Review_Summaries'):
+            self.assertIn(table, check['tables'])
 
     def _webhook(self, platform, body, secret):
         try:
